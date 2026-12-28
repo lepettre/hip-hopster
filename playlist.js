@@ -1,6 +1,6 @@
 'use strict';
 /* Songs der Playlist: Nummer, Interpret, Titel, Jahr, zulässige Länge in Sekunden. Quelle: daten/songliste-neu.json */
-const PLAYLIST={name:'Hip Hopster 3',songs:[
+const PLAYLIST={name:'Rap Rewind 3',songs:[
 [1, "The Sugarhill Gang", "Rapper's Delight", 1979],
 [2, "Kurtis Blow", "The Breaks", 1980, [440, 480]],
 [3, "Falco", "Der Kommissar", 1981],

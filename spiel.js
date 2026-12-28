@@ -2,7 +2,7 @@
 /* Spiel ohne gedruckte Karten, 1 bis 6 Personen an einem Gerät. Songs kommen aus PLAYLIST und werden beim Ziehen bei Spotify gesucht.
    Stand S: p [{n Name, k [Songnummern], c Chips, f Fehler}], dran, endlos, max (Fehlergrenze, 0 ohne), nur (Songauswahl), stapel, lied (Songnummer), wahl [[Stelle, Person]…] in der Reihenfolge des Setzens, erg (Ergebnis nach dem Auflösen), seite (zuletzt gezeigt: '' Zugbeginn, hoeren, ordnen) */
 const SPIEL=(()=>{
-const ZIEL=10,CHIPS=2,CHIPS_MAX=5,FEHLER=3,FEHLER_MAX=12,PERSONEN=6,ORT='spiel '+PLAYLIST.name;
+const ZIEL=10,CHIPS=2,CHIPS_MAX=5,FEHLER=3,FEHLER_MAX=12,PERSONEN=6,ORT='spiel Hip Hopster 3'; /* früherer Name bleibt, sonst gehen Spielstände verloren */
 const lied=LIED;
 let S=lies(ORT,null);
 /* Nach der Rückkehr in ein laufendes Spiel steht „Spiel beenden“ bis zum nächsten Zug auch beim Hören und Einordnen, weil der Zugbeginn dann nicht mehr erreichbar ist. */
@@ -101,7 +101,7 @@ const KRANZ='<svg class="kranz" viewBox="-67 -67 134 134" aria-hidden="true">'+A
 const bild=n=>`<div class="bild">${KRANZ}<i></i>${ZEICHNUNG(n)}</div>`;
 const rand=j=>`style="margin-left:${j<2000?-.103:-.033}em"`;
 const VON=1979,BIS=2027,skala=j=>{const x=a=>(Math.min(Math.max(a,VON),BIS)-VON)/(BIS-VON)*53;let a=VON;return`<svg class="skala" viewBox="0 0 53 2.6" aria-hidden="true">${STAPEL.zeiten.map(z=>{const b=z.bis+1,r=`<rect x="${x(a)}" width="${x(b)-x(a)+.02}" height="2.6" fill="${z.farbe}"/>`;a=b;return r}).join('')}<rect x="${Math.max(0,x(j+.5)-.6)}" y="-1.2" width="1.2" height="3.8" fill="#fff7e8"/></svg>`};
-const spielkarte=n=>{const k=lied[n];return`<div class="spielkarte"><div class="wende"><div class="seite vorn" aria-hidden="true">${SCHEIBE}<b>Hip Hopster</b></div><div class="seite hinten" style="--f:${farbe(k.jahr)}"><b class="kjahr" ${rand(k.jahr)}>${k.jahr}</b>${bild(n)}<div class="band"><h2>${esc(k.titel)}</h2><h3>${esc(k.interpret)}</h3></div>${skala(k.jahr)}</div></div></div>`};
+const spielkarte=n=>{const k=lied[n];return`<div class="spielkarte"><div class="wende"><div class="seite vorn" aria-hidden="true">${SCHEIBE}<b>Rap Rewind</b></div><div class="seite hinten" style="--f:${farbe(k.jahr)}"><b class="kjahr" ${rand(k.jahr)}>${k.jahr}</b>${bild(n)}<div class="band"><h2>${esc(k.titel)}</h2><h3>${esc(k.interpret)}</h3></div>${skala(k.jahr)}</div></div></div>`};
 const gewonnen=p=>`<ol class="gewonnen">${p.k.map((n,i)=>`<li style="--f:${farbe(lied[n].jahr)};--i:${Math.min(i,14)}"><b ${rand(lied[n].jahr)}>${lied[n].jahr}</b>${bild(n)}</li>`).join('')}</ol>`;
 /* Nach dem Aufbau: lange Titel kleiner setzen. neu: Die Karte liegt zuerst verdeckt und dreht sich dann um. Beim Fortsetzen eines Spiels liegt sie gleich offen. */
 function umdrehen(neu=true){const h2=$('.band h2');if(h2.offsetHeight>2.5*parseFloat(getComputedStyle(h2).lineHeight))h2.classList.add('lang');if(neu===true)m.classList.add('verdeckt'),setTimeout(()=>m.classList.remove('verdeckt'),600)}
