@@ -15,14 +15,15 @@ dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;font-varia
 <p class="klein" id="h"></p></main><script>
 'use strict';
 /* Farbauftrag je Karte, Vorder- und Rückseite zusammen, in Prozent der Kartenfläche: Cyan, Magenta, Gelb, Schwarz */
-const FARBE={"voll": [7.27, 27.62, 57.29, 79.01], "spar": [2.29, 4.91, 6.24, 26.89], "sw": [0.0, 0.0, 0.0, 36.28]},FLAECHE=63*88/(210*297);
+const FARBE={"voll": [7.37, 27.55, 57.58, 79.05], "spar": [2.32, 4.88, 6.3, 26.88], "sw": [0.0, 0.0, 0.0, 36.25]},FLAECHE=63*88/(210*297);
 const W={fassung:['Farbe',{voll:'Farbig',spar:'Farb\u00adsparend',sw:'Schwarz-weiß'}],verfahren:['Druckart',{duplex:'Beidseitig drucken, 9 Karten je Blatt',falten:'Falten und kleben, 4 Karten je Blatt'}],ort:['Druck',{daheim:'Eigener Drucker',shop:'Copyshop'}],geraet:['Tinte',{patrone:'Patronen, Beispiel HP 305XL',tank:'Tintentank, Beispiel Epson 102'}],papier:['Papier',{weiss:'Weiß',gelb:'Gelb'}]};
-const F={karten:['Karten',158,0],sp:['Schwarz, Preis in €',0,2],ss:['Schwarz, Reichweite in Seiten',0,0],fp:['Farbe, Preis in €',0,2],fs:['Farbe, Reichweite in Seiten',0,0],pp:['Papier, Preis je Blatt in €',0,3],kl:['Kleber, Preis gesamt in €',5,2],g1:['Schwarz-weiß, 1 Seite in €',.10,2],g2:['Schwarz-weiß, beidseitig in €',.15,2],g3:['Farbe, 1 Seite in €',.55,2],g4:['Farbe, beidseitig in €',1,2]};
+const F={karten:['Karten',161,0],sp:['Schwarz, Preis in €',0,2],ss:['Schwarz, Reichweite in Seiten',0,0],fp:['Farbe, Preis in €',0,2],fs:['Farbe, Reichweite in Seiten',0,0],pp:['Papier, Preis je Blatt in €',0,3],kl:['Kleber, Preis gesamt in €',5,2],g1:['Schwarz-weiß, 1 Seite in €',.10,2],g2:['Schwarz-weiß, beidseitig in €',.15,2],g3:['Farbe, 1 Seite in €',.55,2],g4:['Farbe, beidseitig in €',1,2]};
 const TINTE={patrone:{sp:24.92,ss:240,fp:23.27,fs:200},tank:{sp:8.41,ss:7500,fp:25.24,fs:6000}},PAPIER={duplex:{weiss:.089,gelb:.052},falten:{weiss:.029,gelb:.052}};
 const z={fassung:'spar',verfahren:'falten',ort:'daheim',geraet:'patrone',papier:'weiss'};
 /* Vorauswahl aus der Adresse, z. B. ?fassung=sw&verfahren=duplex */
 for(const [n,v] of new URLSearchParams(location.search))if(Object.hasOwn(W,n)&&Object.hasOwn(W[n][1],v))z[n]=v;
 const w=Object.fromEntries(Object.entries(F).map(([k,v])=>[k,v[1]]));
+{const n=Number(new URLSearchParams(location.search).get('karten'));if(Number.isInteger(n)&&n>0&&n<1000)w.karten=n}
 const $=i=>document.getElementById(i),eur=x=>x.toLocaleString('de-DE',{style:'currency',currency:'EUR'}),zahl=(x,n)=>x.toLocaleString('de-DE',{minimumFractionDigits:n,maximumFractionDigits:n,useGrouping:false});
 const tinte=()=>Object.assign(w,TINTE[z.geraet]),papier=()=>w.pp=PAPIER[z.verfahren][z.fassung==='sw'?z.papier:'weiss'];
 function kosten(f){const d=z.verfahren==='duplex',blatt=Math.ceil(w.karten/(d?9:4)),kleber=d?0:w.kl;
