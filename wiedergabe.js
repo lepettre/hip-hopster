@@ -47,7 +47,8 @@ const form=t=>({kennung:t.id,uri:t.uri,albumUri:t.album?.uri||'',titel:t.name,in
 const gleich=(t,s)=>!!t&&(t.id===s.kennung||t.linked_from?.id===s.kennung||t.name===s.titel);
 
 /* Wiedergabe im Browser */
-const NAME='Hip Hopster',warte=ms=>new Promise(r=>setTimeout(r,ms));let offen=null,geprueft=0,zuletzt=0;
+/* EIGEN: dieses Gerät unter dem jetzigen und dem früheren Namen */
+const NAME='Rap Rewind',EIGEN=[NAME,'Hip Hopster'],warte=ms=>new Promise(r=>setTimeout(r,ms));let offen=null,geprueft=0,zuletzt=0;
 function fertig(f){const o=offen;offen=null;if(o){clearTimeout(o.uhr);f(o)}}
 const fehl=(a,t)=>{bereit=null;fertig(o=>o.nein(new Stoerung(a,t)))};
 function bau(){spieler=new Spotify.Player({name:NAME,volume:.8,enableMediaSession:false,getOAuthToken:f=>schluessel().then(f,()=>{})});
@@ -93,7 +94,7 @@ await tausch({grant_type:'authorization_code',code:q.get('code'),redirect_uri:ad
 abmelden(){spieler?.disconnect();spieler=null;hier=null;bereit=null;ziel=null;jetzt=null;merke('zugang',null);merke('geraet',null)},
 antippen(){tippte=true;try{spieler?.activateElement?.()}catch(e){}},
 async vorbereiten(){if(ziel)return;await verbinde();if(Date.now()-geprueft<60000)return;let l;try{l=(await api('/me/player/devices'))?.devices}catch(e){return}geprueft=Date.now();if(l&&!l.some(g=>g.id===hier))await neuVerbinden()},
-async geraete(){const d=await api('/me/player/devices');return(d?.devices||[]).filter(g=>g.id&&g.id!==hier&&g.name!==NAME).map(g=>({id:g.id,name:g.name,lautstaerke:g.supports_volume!==false,frei:!g.is_restricted}))},
+async geraete(){const d=await api('/me/player/devices');return(d?.devices||[]).filter(g=>g.id&&g.id!==hier&&!EIGEN.includes(g.name)).map(g=>({id:g.id,name:g.name,lautstaerke:g.supports_volume!==false,frei:!g.is_restricted}))},
 geraet:()=>ziel,waehle(g){ziel=g;merke('geraet',g)},
 lautstaerkeMoeglich:()=>ziel?ziel.lautstaerke:!IOS,
 async song(k){const t=form(await api(`/tracks/${encodeURIComponent(k)}?market=DE`));if(!t.spielbar)throw new Stoerung('song','Song nicht verfügbar: Spotify spielt ihn in Deutschland nicht ab.');return t},
@@ -110,6 +111,6 @@ async lautstaerke(v){if(!ziel)return spieler?.setVolume(v);await api(fernweg('vo
 async stand(){pruefe();if(!ziel){const z=await spieler?.getCurrentState();if(!z)return{laeuft:false,sek:0,dauer:jetzt?.dauer||0,leer:true};const t=z.track_window.current_track;if(gleich(t,jetzt))zuletzt=z.position/1000;return{laeuft:!z.paused&&!z.loading,sek:z.position/1000,dauer:z.duration/1000,fremd:!gleich(t,jetzt)}}
 if(!fern||Date.now()-fern.zeit>5000){const d=await api('/me/player');fern=d?.item?{laeuft:d.is_playing,sek:(d.progress_ms||0)/1000,dauer:d.item.duration_ms/1000,fremd:!gleich(d.item,jetzt),zeit:Date.now()}:{laeuft:false,sek:0,dauer:0,leer:true,zeit:Date.now()};if(!fern.laeuft)fern.zeit-=4000}
 if(!fern.leer&&!fern.fremd)zuletzt=ort(fern);return{...fern,sek:ort(fern)}},
-_wieder(){ziel=lies('geraet');if(ziel?.name===NAME){ziel=null;merke('geraet',null)}}};
+_wieder(){ziel=lies('geraet');if(EIGEN.includes(ziel?.name)){ziel=null;merke('geraet',null)}}};
 function ort(f){return f.laeuft?Math.min(f.dauer,f.sek+(Date.now()-f.zeit)/1000):f.sek}
 })();
