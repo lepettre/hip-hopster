@@ -128,3 +128,5 @@ select{appearance:none;-webkit-appearance:none;background:var(--papier) url("dat
 body.strahl .unten button:not(.voll){background:var(--gelb)}
 .anleitung{display:grid;gap:8px;padding-left:24px}
 .hinweiszeile{font-size:12px;line-height:16px;white-space:nowrap;opacity:.65}@media(max-width:359px){.hinweiszeile{font-size:11px}}
+/* Überschrift der Startseite: Platte aus dem Logo (Ausschnitt von symbol.svg) vor dem Namen, zusammen mittig */
+.marke{display:flex;justify-content:center;align-items:center;gap:.2em;margin:0;font-size:min(10.6vw,42px);white-space:nowrap}.marke i{flex:none;width:1.12em;height:1.12em;border-radius:50%;background:url(symbol.svg?v=16) 50% 32.783%/170.667%}
