@@ -7,9 +7,10 @@ const lied=LIED;
 let S=lies(ORT,null);
 /* Nach der Rückkehr in ein laufendes Spiel steht „Spiel beenden“ bis zum nächsten Zug auch beim Hören und Einordnen, weil der Zugbeginn dann nicht mehr erreichbar ist. */
 let wieder=false;
-/* Songauswahl: sprache '' (alle), 'de' oder 'andere'; zeiten je Zeitraum an oder aus */
-const ALLE={sprache:'',zeiten:STAPEL.zeiten.map(()=>true)},DE=new Set(STAPEL.deutsch);
-const auswahl=w=>PLAYLIST.songs.filter(s=>(!w.sprache||DE.has(s[0])===(w.sprache==='de'))&&w.zeiten[STAPEL.zeiten.findIndex(z=>s[3]<=z.bis)]).map(s=>s[0]);
+/* Songauswahl: teile je Hauptspiel und Erweiterung an oder aus, sprache '' (alle), 'de' oder 'andere', zeiten je Zeitraum an oder aus.
+   Ohne teile (ältere Spielstände und Einstellungen) gilt nur das Hauptspiel. Ein Song aus mehreren gewählten Teilen kommt einmal vor. */
+const ALLE={teile:STAPEL.teile.map((t,i)=>!i),sprache:'',zeiten:STAPEL.zeiten.map(()=>true)},DE=new Set(STAPEL.deutsch),TEIL=STAPEL.teile.map(t=>new Set(t.songs));
+const auswahl=w=>PLAYLIST.songs.filter(s=>TEIL.some((t,i)=>(w.teile||ALLE.teile)[i]&&t.has(s[0]))&&(!w.sprache||DE.has(s[0])===(w.sprache==='de'))&&w.zeiten[STAPEL.zeiten.findIndex(z=>s[3]<=z.bis)]).map(s=>s[0]);
 /* Spielstände aus Fassungen ohne einstellbares Spielende */
 if(S&&S.max===undefined){S.p.forEach(p=>p.f=0);S.p[0].f=S.fehler||0;S.max=S.p.length===1?FEHLER:0;S.endlos=false;S.nur=ALLE;delete S.fehler}
 /* Später ergänzte Songs in ein laufendes Spiel mischen; ihre Nummern sind höher als alle bisherigen. */
@@ -32,19 +33,20 @@ function wahl(){beende();let namen=lies('spiel-namen',[]),n=Math.min(PERSONEN,Ma
 seite(`${kopf('Spielen')}<p id="regel"></p><div class="feld"><h3 id="wieviele">Personen</h3><div class="zahlen" role="group" aria-labelledby="wieviele">${Array.from({length:PERSONEN},(_,i)=>`<button data-n="${i+1}">${i+1}</button>`).join('')}</div></div><div class="feld" id="namen"></div>
 <section><h2>Spielende</h2><div class="paar" role="group" aria-label="Ziel"><button data-endlos="false">${karten(ZIEL)}</button><button data-endlos="true">Endlos</button></div>
 <label class="feld"><h3 id="grenze"></h3><select id="max">${Array.from({length:FEHLER_MAX},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('')}<option value="0">Keine Grenze</option></select></label></section>
-<section><h2>Songs</h2><div class="feld"><h3 id="spr">Sprache</h3><div class="drei" role="group" aria-labelledby="spr">${[['','Alle'],['de','Deutsch'],['andere','Andere']].map(([w,t])=>`<button data-sprache="${w}">${t}</button>`).join('')}</div></div>
+<section><h2>Songs</h2><div class="feld"><h3 id="teile">Hauptspiel und Erweiterungen</h3><div class="paar" role="group" aria-labelledby="teile">${STAPEL.teile.map((t,i)=>`<button data-teil="${i}">${PFEIL}<span>${t.name}</span></button>`).join('')}</div></div>
+<div class="feld"><h3 id="spr">Sprache</h3><div class="drei" role="group" aria-labelledby="spr">${[['','Alle'],['de','Deutsch'],['andere','Andere']].map(([w,t])=>`<button data-sprache="${w}">${t}</button>`).join('')}</div></div>
 <div class="feld"><h3 id="zr">Zeiträume</h3><div class="paar" role="group" aria-labelledby="zr">${STAPEL.zeiten.map((z,i,l)=>`<button data-zeit="${i}" style="--f:${z.farbe}">${PFEIL}<span>${!i?'bis '+z.bis:i===l.length-1?'ab '+(l[i-1].bis+1):l[i-1].bis+1+'–'+z.bis}</span></button>`).join('')}</div></div><p id="menge" role="status"></p></section>
 <div class="unten"><button class="voll" id="los">Spiel beginnen</button></div>`);
 const drueck=(q,f)=>m.querySelectorAll(q).forEach(b=>{const a=f(b);b.classList.toggle('voll',a);b.setAttribute('aria-pressed',a)});
-const songs=()=>{drueck('[data-sprache]',b=>b.dataset.sprache===nur.sprache);m.querySelectorAll('[data-zeit]').forEach(b=>b.setAttribute('aria-pressed',nur.zeiten[b.dataset.zeit]));
-const l=auswahl(nur).length,zuWenig=l<=n;$('#menge').textContent=!nur.zeiten.includes(true)?'Spiel nicht möglich: Kein Zeitraum ist gewählt.':zuWenig?`Spiel nicht möglich: Die Auswahl enthält nur ${zahl(l,'Song','Songs')}.`:`Ausgewählt: ${l} von ${zahl(PLAYLIST.songs.length,'Song','Songs')}`;$('#menge').className=zuWenig?'meldung':'';$('#los').disabled=zuWenig};
+const songs=()=>{drueck('[data-sprache]',b=>b.dataset.sprache===nur.sprache);m.querySelectorAll('[data-teil]').forEach(b=>b.setAttribute('aria-pressed',nur.teile[b.dataset.teil]));m.querySelectorAll('[data-zeit]').forEach(b=>b.setAttribute('aria-pressed',nur.zeiten[b.dataset.zeit]));
+const l=auswahl(nur).length,zuWenig=l<=n;$('#menge').textContent=!nur.teile.includes(true)?'Spiel nicht möglich: Weder das Hauptspiel noch eine Erweiterung ist gewählt.':!nur.zeiten.includes(true)?'Spiel nicht möglich: Kein Zeitraum ist gewählt.':zuWenig?`Spiel nicht möglich: Die Auswahl enthält ${l?'nur '+zahl(l,'Song','Songs'):'keine Songs'}.`:`Ausgewählt: ${l} von ${zahl(PLAYLIST.songs.length,'Song','Songs')}`;$('#menge').className=zuWenig?'meldung':'';$('#los').disabled=zuWenig};
 const mal=()=>{m.querySelectorAll('[data-n]').forEach(b=>{const a=+b.dataset.n===n;b.className=a?'voll':'';b.setAttribute('aria-pressed',a)});const e=ende(),f=e.max,stopp='bis alle Songs gespielt sind oder „Spiel beenden“ angetippt wird';
 $('#regel').textContent=n>1?`Jede Person beginnt mit 1 Karte und ${CHIPS} Chips. ${e.endlos?`Gespielt wird, ${stopp}; die meisten Karten gewinnen.`:`Wer zuerst ${ZIEL} Karten hat, gewinnt.`}${f?` Wer ${f} Fehler hat, scheidet aus.`:''}`:`Das Spiel beginnt mit 1 Karte. ${e.endlos?`Gespielt wird, ${stopp}.${f?` Nach ${f} ${f>1?'Fehlern':'Fehler'} endet das Spiel vorher.`:''}`:`Ziel sind ${ZIEL} Karten${f?`, nach ${f} ${f>1?'Fehlern':'Fehler'} endet das Spiel`:''}.`}`;
 $('#grenze').textContent=n>1?'Fehlergrenze je Person':'Fehlergrenze';$('#max').value=f;drueck('[data-endlos]',b=>b.dataset.endlos===String(e.endlos));
 $('#namen').innerHTML='<h3>'+(n>1?'Namen':'Name')+'</h3>'+Array.from({length:n},(_,i)=>`<input type="text" maxlength="14" autocomplete="off" aria-label="Name von Person ${i+1}" placeholder="Person ${i+1}" value="${esc(namen[i]||'')}">`).join('');
 m.querySelectorAll('#namen input').forEach((e,i)=>e.oninput=()=>namen[i]=e.value);songs()};mal();
 m.querySelectorAll('[data-endlos]').forEach(b=>b.onclick=()=>{ende().endlos=b.dataset.endlos==='true';mal()});$('#max').onchange=e=>{ende().max=+e.target.value;mal()};
-m.querySelectorAll('[data-sprache]').forEach(b=>b.onclick=()=>{nur.sprache=b.dataset.sprache;songs()});m.querySelectorAll('[data-zeit]').forEach(b=>b.onclick=()=>{const i=+b.dataset.zeit;nur.zeiten=nur.zeiten.map((a,j)=>j===i?!a:a);songs()});
+m.querySelectorAll('[data-sprache]').forEach(b=>b.onclick=()=>{nur.sprache=b.dataset.sprache;songs()});m.querySelectorAll('[data-teil]').forEach(b=>b.onclick=()=>{const i=+b.dataset.teil;nur.teile=nur.teile.map((a,j)=>j===i?!a:a);songs()});m.querySelectorAll('[data-zeit]').forEach(b=>b.onclick=()=>{const i=+b.dataset.zeit;nur.zeiten=nur.zeiten.map((a,j)=>j===i?!a:a);songs()});
 m.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{n=+b.dataset.n;mal()});an('#zurueck',()=>start());
 an('#los',()=>{namen=Array.from({length:n},(_,i)=>(namen[i]||'').trim());merke('spiel-namen',namen);merke('spiel-ende',enden);merke('spiel-songs',nur);const st=mischen(auswahl(nur));
 S={p:namen.map((x,i)=>({n:x||'Person '+(i+1),k:[st.pop()],c:CHIPS,f:0})),dran:0,...ende(),nur,stapel:st,bis:HOECHSTE,lied:null,wahl:[],erg:null};S.lied=S.stapel.pop();sicher();zug()})}
